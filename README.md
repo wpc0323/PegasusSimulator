@@ -92,6 +92,15 @@ NVIDIA Isaac Sim is available freely under [individual license](https://www.nvid
 
 PX4-Autopilot is available as an open-source project under [BSD-3 License](https://github.com/PX4/PX4-Autopilot).
 
+## Example: Payload-Carrying Quadrotor Navigation
+
+[`examples/payload_navigation/`](examples/payload_navigation/README.md) is a self-contained extension built on this
+repository (Pegasus v5.1.0 / Isaac Sim 5.1.0). It adds a quadrotor that carries a configurable payload
+(0 / 0.5 / 1.0 / 1.5 kg) and navigates through obstacle fields with three switchable avoidance strategies
+(straight baseline, artificial potential field, A* + pure pursuit) plus a payload-compensation ablation.
+It includes USD obstacle scenes, a payload-aware geometric controller backend, offline mock tests and
+experiment scripts. No existing Pegasus source file is modified.
+
 ## Project Sponsors
 - Dynamics Systems and Ocean Robotics (DSOR) group of the Institute for Systems and Robotics (ISR), a research unit of the Laboratory of Robotics and Engineering Systems (LARSyS).
 - Instituto Superior Técnico, Universidade de Lisboa
