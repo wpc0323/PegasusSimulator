@@ -1,0 +1,97 @@
+{
+  "format_version": "1.0",
+  "items": [
+    {
+      "relative_path": "simready_usd/.simready/validation.json",
+      "size": 6399,
+      "hash": {
+        "sha256-flat-1mb": "a7c2497df19e29acd54e935c7d9c72d54bf515dea87176cad0ea666250210758",
+        "sha256": "d5bca629cbf05e5ffd6ecc0633397aa55d89c0ba04d176471037fdd96ad9db62"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/container_box.usd.png",
+      "size": 52347,
+      "hash": {
+        "sha256-flat-1mb": "ab99d9b8c96b8b23c9726399d9da4886e96c1a0e02ab1e9ea3b96320bd9f4889",
+        "sha256": "745c65bd160417a2171b54a1a739ebde752d6b514268c2a43fd7744486304fac"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/container_box.usd_light.png",
+      "size": 50272,
+      "hash": {
+        "sha256-flat-1mb": "40c05c3698885f6e9dd97d4d27296a04aca8db6479c650d6515eac0497dc5b2e",
+        "sha256": "3817b89dbf3811ef0dd5957badd744a7bed17c835b004a1cd405532bfc064207"
+      }
+    },
+    {
+      "relative_path": "simready_usd/.thumbs/256x256/container_box.usd_transparent.png",
+      "size": 57772,
+      "hash": {
+        "sha256-flat-1mb": "893c2aa171a4997242cad4713f9c353728a5524e219f59799a54325569ea6c9c",
+        "sha256": "1b0b01171e19b5e3e34c14d8bc2d8029ca6fd640b24f0b528a244683e3d5e052"
+      }
+    },
+    {
+      "relative_path": "simready_usd/container_box.usd",
+      "size": 2324157,
+      "hash": {
+        "sha256-flat-1mb": "31033ea5d82679b6ac224101e71c5a74b8d2dd3fda12a0e30bf10e9f91d68f00",
+        "sha256": "21c9b886a5a3d8e599178afc857d6041a362f6c8538d4226959fe6e9bec9ee3c",
+        "sha256-first1m": "f2b0683470dcddf146785693405ee87792041cc946deac9313a333e8e1134a7a"
+      }
+    },
+    {
+      "relative_path": "simready_usd/materials/OmniPBR.mdl",
+      "size": 13989,
+      "hash": {
+        "sha256-flat-1mb": "4d0f54d47017bfbe22cc483cb02c4fe7e2254ddd1119cd618cbaea553639d52c",
+        "sha256": "d384fc800f120e3cad1b7ca8837f9c554f9c34343d194813fca27caa493001f2"
+      }
+    },
+    {
+      "relative_path": "simready_usd/materials/OmniPBRBase.mdl",
+      "size": 17274,
+      "hash": {
+        "sha256-flat-1mb": "4b54e7fb8bc92191512851b3acc6fc6fa9863f80d98ffece8f0cb9b99f5f4535",
+        "sha256": "701f37299b44106842bdbe025de52eedec391e35b038f61c4ed4d25bd98e7db1"
+      }
+    },
+    {
+      "relative_path": "simready_usd/materials/OmniPBR_ClearCoat.mdl",
+      "size": 27453,
+      "hash": {
+        "sha256-flat-1mb": "0e35217542eb4ece0205fc09f74eb71aaa6bfb75b3b861d64693d317282df424",
+        "sha256": "687fce3f0693146b91495f04407a7c38c78f6b9262b63621f44b4b1f09110469"
+      }
+    },
+    {
+      "relative_path": "simready_usd/textures/M_plastic_crate_yellow_BaseColor.png",
+      "size": 2356880,
+      "hash": {
+        "sha256-flat-1mb": "b4e01935ece25544e9c48ed5f83784e6516cca84f0d6cdc952012effed04e0b3",
+        "sha256": "21497eddc93bc7b321b85ada91a52c049c18bda61320947e0e80973af7c85286",
+        "sha256-first1m": "2582f30093f589e1e6f80864e5b760cffac1c7cfa6abe555e6a1d121323b64b2"
+      }
+    },
+    {
+      "relative_path": "simready_usd/textures/M_plastic_crate_yellow_Normal.png",
+      "size": 1878502,
+      "hash": {
+        "sha256-flat-1mb": "876a2748ab9c4c0882a15a73cabe7dd496ed11b04130d51c4745c9a2c8d00945",
+        "sha256": "09010c634f5b7ed3425ae8c83d4a63fc9d8f6a79af7130e796bab784eb44d8f4",
+        "sha256-first1m": "fae469ac76d947be95ddc30ce0647dbb53528d5a92e57360d1abbb2c98e8ec73"
+      }
+    },
+    {
+      "relative_path": "simready_usd/textures/M_plastic_crate_yellow_OcclusionRoughnessMetallic.png",
+      "size": 2735625,
+      "hash": {
+        "sha256-flat-1mb": "c099731007aa5a2a71e3e730f9127f48503ef81af3fc0b9d3bb375358ade1a36",
+        "sha256": "1c5b0e9ff5b591cc7edb1f55bf23d3f311712c1bff711319944ef1d9d023375b",
+        "sha256-first1m": "bc5a59216a3784c9291b20499bfa9fe6322ab58ae88c2803b29882c8aeeeb9d9"
+      }
+    }
+  ]
+}
