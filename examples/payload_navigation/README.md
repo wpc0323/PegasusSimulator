@@ -1,6 +1,8 @@
-# Payload-Carrying Quadrotor Navigation (Pegasus Simulator / Isaac Sim 5.1)
+# Payload-Carrying Quadrotor Navigation (Pegasus Simulator / Isaac Sim 4.5, branch `isaac45`)
 
-在 Pegasus Simulator v5.1.0（对应 Isaac Sim 5.1.0）基础上新增的课程项目模块：
+在 Pegasus Simulator v4.5.1（对应 Isaac Sim 4.5.0；本分支 `isaac45` 基于官方 tag `v4.5.1`）基础上新增的课程项目模块：
+
+> `main` 分支保存的是 Pegasus v5.1.0 / Isaac Sim 5.1 版本；课程主机容器是 Isaac Sim 4.5.0-rc.36，因此请用 `isaac45` 分支。
 
 > 四旋翼无人机挂载货箱（0 / 0.5 / 1.0 / 1.5 kg），在布置了柱子、隔墙和货架的场地中
 > 从起点飞到终点并悬停。对比三种避障策略（直线硬飞基线 / 人工势场 APF / 全局 A* + 纯追踪），
@@ -83,34 +85,44 @@ examples/payload_navigation/
   并尽力移除引用资产的物理 API。`--no-props` 可关闭。
 - 资产缺失时自动跳过并只打警告，不影响飞行实验。
 
-## 在主机上运行（Ubuntu 22.04 + Isaac Sim 5.1.0 + Pegasus v5.1.0）
+## 在主机上运行（容器 `isaac-lab-course`，Ubuntu 22.04 + Isaac Sim 4.5.0-rc.36 + Pegasus v4.5.1）
 
-Pegasus 安装按其官方文档（<https://pegasussimulator.github.io/PegasusSimulator/source/setup/installation.html>）：
-Isaac Sim 5.1.0 + 本仓库作为 extension 启用；本目录只依赖 Pegasus 的 Python API（`PegasusInterface`、`Multirotor`）与
-Isaac Sim 自带 Python（numpy / scipy / pxr），不需要 PX4、ROS 2 或 GPU 之外的额外依赖。
+课程主机没有原生 Isaac Sim，使用已在运行的 Docker 容器 `isaac-lab-course`
+（镜像 `10.14.1.100:10443/turinginno/isaac-sim:course-sztu`，容器内 `/isaac-sim/python.sh`）。
+本目录只依赖 Pegasus 的 Python API（`PegasusInterface`、`Multirotor`）与容器自带 Python（numpy / scipy / pxr），
+不需要 PX4、ROS 2 或额外资产。
 
 ```bash
-# 1) 离线自检（无需 Isaac Sim，几秒钟）
-cd examples/payload_navigation
-python -m unittest discover -s tests -t . -v
-python tools/run_offline_experiments.py     # 写 results/offline/
+# 0) 宿主机：取 `isaac45` 分支（首次）
+git clone -b isaac45 https://github.com/wpc0323/PegasusSimulator.git ~/PegasusSimulator
+#    已有 clone：cd ~/PegasusSimulator && git fetch origin && git checkout -B isaac45 origin/isaac45
 
-# 2) 在线单回合（例：A*，1.0 kg 负载，headless）
-isaac_run run_experiment.py --scenario sparse_pillars --planner astar --payload 1.0
-#    先看画面：加 --gui；不要道具/货箱外观：加 --no-props / --no-payload-visual
-# 或指定 Isaac Sim 自带解释器：$ISAACSIM_PATH/python.sh run_experiment.py ...
+# 1) 宿主机：拷进容器（/workspace 不是宿主机挂载）
+tar --exclude='.git' -C ~ -cf - PegasusSimulator | docker exec -i isaac-lab-course tar -xf - -C /workspace
 
-# 3) 在线全矩阵（3 场景 × 3 规划器 × 4 负载 + 3 个无补偿消融，单进程单回合）
-bash tools/run_in_sim_matrix.sh
-python tools/summarize_in_sim_results.py    # 汇总 results/episodes/ → in_sim_report.md / csv
+# 2) 容器内：安装 Pegasus 为可编辑包（一次）
+docker exec -it isaac-lab-course bash -lc 'cd /workspace/PegasusSimulator/extensions && /isaac-sim/python.sh -m pip install --editable pegasus.simulator'
+
+# 3) 容器内：离线自检（用系统 python3 即可，三十秒）
+docker exec isaac-lab-course bash -lc 'cd /workspace/PegasusSimulator/examples/payload_navigation && python3 -m unittest discover -s tests -t .'
+
+# 4) 容器内：在线单回合冒烟（headless，首次启动较慢）
+docker exec -it isaac-lab-course bash -lc 'cd /workspace/PegasusSimulator/examples/payload_navigation && /isaac-sim/python.sh run_experiment.py --scenario sparse_pillars --planner astar --payload 1.0 --timeout 60'
+
+# 5) 在线全矩阵（3 场景 × 3 规划器 × 4 负载 + 3 个无补偿消融，每回合一个进程）
+docker exec -it isaac-lab-course bash -lc 'cd /workspace/PegasusSimulator/examples/payload_navigation && ISAAC_RUN=/isaac-sim/python.sh bash tools/run_in_sim_matrix.sh && python3 tools/summarize_in_sim_results.py'
 ```
+
+说明：`--gui` 需要容器能访问宿主机显示（docker exec 默认没有 DISPLAY），先跑 headless；
+`--no-props` / `--no-payload-visual` 可关闭视觉道具/货箱外观。
 
 单回合输出：`results/episodes/sim_<scenario>_<planner>_p<mass>[_nocomp].json`，含任务状态、用时、路径长、最小净空、
 RMSE、平均/最大推力占比、平均加速度指令、控制代价（effort）等，字段定义见 `navigation/metrics.py`。
 
-> 注意：在线脚本在 Isaac Sim 5.1 中**尚未由作者在真机上实跑验证**（开发机为 Windows + RTX 4060 8 GB，
-> 无法安装 Isaac Sim 5.1）；接口按仓库 v5.1.0 的 `examples/4_python_single_vehicle.py`、
-> `logic/vehicles/multirotor.py`、`logic/backends/backend.py` 编写，首次运行如遇 API 细节问题按报错微调即可。
+> 注意：在线脚本是**按源码接口对齐编写、尚未在 Isaac Sim 中实跑验证**的；本分支按官方 tag v4.5.1 的
+> `examples/4_python_single_vehicle.py`、`logic/vehicles/multirotor.py`、`logic/backends/backend.py` 核对过
+> （MultirotorConfig、Backend 抽象方法、force_and_torques_to_velocities、ROBOTS["Iris"] 均一致），
+> 首次运行如遇 API 细节问题按报错微调即可。
 
 ## 离线（mock）实验结果摘要
 
