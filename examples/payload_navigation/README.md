@@ -24,9 +24,13 @@ examples/payload_navigation/
 │   ├── mock_sim.py            # 离线 mock 动力学（点质量 + 推力滞后/饱和/倾角限制/阻力）
 │   └── runner.py              # 离线单回合运行器
 ├── sim/                       # Isaac Sim / Pegasus 集成层（仅在 SimulationApp 之后 import）
-│   ├── scene_builder.py       # 用 USD 原语生成障碍物与起终点标记（无需外部资产）
+│   ├── scene_builder.py       # 用 USD 原语生成障碍物与起终点标记 + SimReady 道具 + 机身下货箱可视化
 │   ├── payload_vehicle.py     # PayloadMultirotor：在 /body 上施加货箱重力
 │   └── pegasus_backend.py     # PayloadAwareController：外环 + 几何 SO(3) 姿态内环 + 转子分配
+├── assets/simready/           # 下载的两个 SimReady 视觉道具（CC BY 4.0，见 ATTRIBUTION.md）
+│   ├── safety_cone/           # 4 个起点/终点角落地锥（3.7 MB）
+│   ├── container_box/         # 2 个地面货箱（9.6 MB）
+│   └── ATTRIBUTION.md         # 来源、许可与用途说明
 ├── run_experiment.py          # 在 Isaac Sim 中跑单个回合，输出 results/episodes/sim_*.json
 ├── tools/
 │   ├── run_offline_experiments.py   # 离线全矩阵实验 + 报告 + 轨迹 SVG
@@ -68,6 +72,17 @@ examples/payload_navigation/
   `--no-compensate` 消融下控制器只按 1.5 kg 算推力，1 kg 货箱时总重力 24.5 N > 最大可用推力
   14.7 N（控制器以为的悬停推力），飞机下沉触地失败。
 
+### 视觉外观（视觉与物理分离）
+
+- **机身下货箱**：`scene_builder.add_payload_visual()` 在 `/World/quadrotor/body/payload_visual` 下挂一个
+  `UsdGeom.Cube`（无任何碰撞/刚体 API，不影响物理）：尺寸由 `config.payload_visual_dims(m)` 随负载增大
+  （1.5 kg 约 0.38 × 0.26 × 0.19 m），颜色由浅黄渐变为深橙。`--no-payload-visual` 可关闭。
+- **地面道具**：`assets/simready/` 下两个从 HF 镜像下载的 NdotLight SimReady 资产（CC BY 4.0）：
+  `safety_cone` 4 个放起终点角落、`container_box` 2 个放地面起点/终点侧（|y| ≥ 1.75 m），
+  全部位于起终点航线之外，**不改变**障碍几何、规划路径与指标。加载时用包围盒自动定尺寸/落地，
+  并尽力移除引用资产的物理 API。`--no-props` 可关闭。
+- 资产缺失时自动跳过并只打警告，不影响飞行实验。
+
 ## 在主机上运行（Ubuntu 22.04 + Isaac Sim 5.1.0 + Pegasus v5.1.0）
 
 Pegasus 安装按其官方文档（<https://pegasussimulator.github.io/PegasusSimulator/source/setup/installation.html>）：
@@ -82,6 +97,7 @@ python tools/run_offline_experiments.py     # 写 results/offline/
 
 # 2) 在线单回合（例：A*，1.0 kg 负载，headless）
 isaac_run run_experiment.py --scenario sparse_pillars --planner astar --payload 1.0
+#    先看画面：加 --gui；不要道具/货箱外观：加 --no-props / --no-payload-visual
 # 或指定 Isaac Sim 自带解释器：$ISAACSIM_PATH/python.sh run_experiment.py ...
 
 # 3) 在线全矩阵（3 场景 × 3 规划器 × 4 负载 + 3 个无补偿消融，单进程单回合）

@@ -81,6 +81,22 @@ class ControllerParams:
 
 
 # ---------------------------------------------------------------------------
+# Visual payload box (pure visual prim under /body, no physics APIs)
+# ---------------------------------------------------------------------------
+def payload_visual_dims(payload_mass: float):
+    """Half extents [m] of the visible cargo box for a given payload mass.
+
+    Returns None when there is no payload (box is hidden / not spawned).
+    Dimensions grow with mass so heavier loads are visibly larger.
+    """
+    m = float(payload_mass)
+    if m <= 0.0:
+        return None
+    m = min(m, 2.5)  # cap overload visual growth
+    return (0.155 + 0.022 * m, 0.105 + 0.016 * m, 0.075 + 0.012 * m)
+
+
+# ---------------------------------------------------------------------------
 # Experiment matrix
 # ---------------------------------------------------------------------------
 SCENARIOS = ("sparse_pillars", "cluttered_pillars", "wall_corridor")
