@@ -30,6 +30,10 @@ def parse_args(argv=None):
                    help="ablation: controller ignores payload mass when converting accel to thrust")
     p.add_argument("--timeout", type=float, default=60.0, help="mission timeout in simulated seconds")
     p.add_argument("--gui", action="store_true", help="show the Isaac Sim viewport (default: headless)")
+    p.add_argument("--no-props", action="store_true",
+                   help="skip the decorative SimReady ground props (safety cones / cargo crates)")
+    p.add_argument("--no-payload-visual", action="store_true",
+                   help="do not attach the visible cargo box under the drone body")
     p.add_argument("--out-dir", default=os.path.join(HERE, "results", "episodes"))
     return p.parse_args(argv)
 
@@ -75,7 +79,7 @@ def main(argv=None):
         from pegasus.simulator.logic.vehicles.multirotor import MultirotorConfig
         from sim.payload_vehicle import PayloadMultirotor
         from sim.pegasus_backend import PayloadAwareController
-        from sim.scene_builder import build_scene
+        from sim.scene_builder import add_payload_visual, build_scene
 
         timeline = omni.timeline.get_timeline_interface()
 
@@ -85,8 +89,8 @@ def main(argv=None):
         world = pg.world
         world.scene.add_default_ground_plane()
 
-        # Obstacles + start/goal markers (USD primitives, no external assets)
-        world2d = build_scene(world.stage, args.scenario)
+        # Obstacles + start/goal markers (+ SimReady decor: cones and crates)
+        world2d = build_scene(world.stage, args.scenario, use_simready=not args.no_props)
 
         # Mission + planner (pure Python, independent of USD)
         planner = make_planner(args.planner, world2d, START_XY, GOAL_XY)
@@ -104,7 +108,7 @@ def main(argv=None):
         cfg.backends = [controller]
         cfg.graphical_sensors = []
         cfg.graphs = []
-        PayloadMultirotor(
+        vehicle = PayloadMultirotor(
             stage_prefix="/World/quadrotor",
             usd_file=ROBOTS["Iris"],
             vehicle_id=0,
@@ -114,6 +118,17 @@ def main(argv=None):
             payload_mass=float(args.payload),
             gravity=float(params.gravity),
         )
+
+        # Visible cargo box under the vehicle body (pure visual, no physics APIs)
+        payload_visual_path = None
+        if not args.no_payload_visual:
+            try:
+                payload_visual_path = add_payload_visual(
+                    world.stage, vehicle._stage_prefix + "/body", float(args.payload)
+                )
+            except Exception as exc:  # visual only, never block the flight
+                import carb as _carb
+                _carb.log_warn("payload visual skipped: %s" % exc)
 
         world.reset()
         timeline.play()
@@ -141,6 +156,8 @@ def main(argv=None):
                 "total_mass": float(params.total_mass),
                 "hover_thrust_ratio": float(params.hover_thrust_ratio),
                 "timeout": float(args.timeout),
+                "payload_visual": payload_visual_path,
+                "simready_props": not args.no_props,
                 "sim": "isaacsim",
                 "sim_steps": int(steps),
             }

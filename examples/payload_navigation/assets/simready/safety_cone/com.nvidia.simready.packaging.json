@@ -1,0 +1,31 @@
+{
+  "format_version": "1.0",
+  "package_id": "simready.hf.NdotLight.SimReady_Assets.safety_cone.2026.11.10_00",
+  "license": "cc-by-4.0",
+  "metadata": [
+    {
+      "name": "com.nvidia.simready.conformance.Package-Candidate@1.0.0.json",
+      "hash": {
+        "sha256": "bd1f89cc5784f2cea708e27da160a6569d08cb6e0151f4359d25ffd53e7f45b7"
+      }
+    },
+    {
+      "name": "com.nvidia.simready.packaging.bom.json",
+      "hash": {
+        "sha256": "317257bbf56bca18a1cdbe2d87d28c74347257057e9dac21f8a63ff03f81e977"
+      }
+    },
+    {
+      "name": "com.nvidia.simready.root_usds.json",
+      "hash": {
+        "sha256": "56faab5c14fb85595695e11530654aafb688c895122262351af4d85a551f03a2"
+      }
+    }
+  ],
+  "content_hash": {
+    "sha256": "fc3369883ba79306c80969775996e2bb22accab245476f6a76509b741546b70a"
+  },
+  "package_hash": {
+    "sha256": "db3cfadfa38d90c010b5da83cf19c3edf446ac70bb1d5f0896a421d1aa4a2742"
+  }
+}
